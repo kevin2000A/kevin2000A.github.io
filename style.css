@@ -62,9 +62,10 @@ nav ul a:hover { color: var(--ink); }
 .btn.dark.soon { background: transparent; border-color: var(--line); }
 
 /* Hero */
-/* The title, the subtitle and the links sit above the teaser, which spans the full width. */
+/* The title, the subtitle and the links are centered above the teaser, which spans the full width. */
 .hero { padding-block: 40px 64px; }
-.hero-top { display: grid; gap: 22px; margin-bottom: 30px; }
+.hero-top { display: grid; gap: 22px; margin-bottom: 30px; text-align: center; }
+.hero-top .actions { justify-content: center; }
 .venue { font-size: 15px; font-weight: 600; color: var(--accent-ink); margin: 0 0 18px; }
 .hero h1 { font-size: clamp(46px, 5.4vw, 76px); font-weight: 600; line-height: .98; letter-spacing: -.055em; margin: 0 0 22px; }
 .title-sub { font-size: clamp(22px, 2.3vw, 30px); font-weight: 500; line-height: 1.25; letter-spacing: -.03em; margin: 0; }
