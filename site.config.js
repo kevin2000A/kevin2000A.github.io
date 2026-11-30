@@ -4,9 +4,26 @@ window.SITE = {
   venue: "",                                   // for example "CVPR 2027". Leave empty to hide the line.
   // One entry per author: { name: "Ada Lovelace", url: "https://...", aff: [1], note: "*" }.
   // aff lists positions in affiliations, starting at 1. Leave the list empty to hide authors and affiliations.
-  authors: [],
-  affiliations: [],                            // for example ["University A", "Institute B"]
-  notes: {},                                   // for example { "*": "Equal contribution" }
+  authors: [
+    { name: "Kaiwen Song", url: "", aff: [1, 2], note: "*" },
+    { name: "Tenghui Wang", url: "", aff: [3], note: "*" },
+    { name: "Kerui Ren", url: "", aff: [3, 1], note: "" },
+    { name: "Yuping He", url: "", aff: [1], note: "" },
+    { name: "Jinkai Cui", url: "", aff: [2], note: "" },
+    { name: "Haoyu Guo", url: "", aff: [1], note: "" },
+    { name: "Chunhua Shen", url: "", aff: [4], note: "" },
+    { name: "Tao Lu", url: "", aff: [1], note: "" },
+    { name: "Junting Dong", url: "", aff: [1], note: "" },
+    { name: "Mulin Yu", url: "", aff: [1], note: "" },
+    { name: "Juyong Zhang", url: "", aff: [2], note: "" },
+  ],
+  affiliations: [
+    "Shanghai Artificial Intelligence Laboratory",
+    "University of Science and Technology of China",
+    "Shanghai Jiao Tong University",
+    "Zhejiang University",
+  ],
+  notes: { "*": "Equal contribution" },
   links: {                                     // an empty link shows the button as "coming soon"
     paper: "",
     code: "",

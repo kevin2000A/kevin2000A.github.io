@@ -14,9 +14,9 @@
   document.getElementById("authors").innerHTML = S.authors.map((a) => {
     const sup = [many ? a.aff.join(",") : "", a.note].filter(Boolean).join("");
     const name = a.url ? `<a href="${esc(a.url)}">${mark(a.name)}</a>` : mark(a.name);
-    return name + (sup ? `<sup>${esc(sup)}</sup>` : "");
+    return `<span class="au">${name}${sup ? `<sup>${esc(sup)}</sup>` : ""}</span>`;
   }).join(", ");
-  document.getElementById("affil").innerHTML = S.affiliations.map((x, i) => (many ? `<sup>${i + 1}</sup>` : "") + mark(x)).join(", ") +
+  document.getElementById("affil").innerHTML = S.affiliations.map((x, i) => `<span class="au">${many ? `<sup>${i + 1}</sup>` : ""}${mark(x)}</span>`).join(", ") +
     Object.entries(S.notes).map(([k, v]) => `<br><sup>${esc(k)}</sup>${esc(v)}`).join("");
   document.querySelectorAll("[data-link]").forEach((a) => {
     const url = S.links[a.dataset.link];
