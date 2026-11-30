@@ -17,7 +17,7 @@
     return `<span class="au">${name}${sup ? `<sup>${esc(sup)}</sup>` : ""}</span>`;
   }).join(", ");
   document.getElementById("affil").innerHTML = S.affiliations.map((x, i) => `<span class="au">${many ? `<sup>${i + 1}</sup>` : ""}${mark(x)}</span>`).join(", ") +
-    Object.entries(S.notes).map(([k, v]) => `<br><sup>${esc(k)}</sup>${esc(v)}`).join("");
+    (Object.keys(S.notes).length ? "<br>" : "") + Object.entries(S.notes).map(([k, v]) => `<span class="au"><sup>${esc(k)}</sup>${esc(v)}</span>`).join(" &emsp; ");
   document.querySelectorAll("[data-link]").forEach((a) => {
     const url = S.links[a.dataset.link];
     if (url) a.href = url;

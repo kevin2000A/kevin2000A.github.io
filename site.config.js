@@ -13,9 +13,9 @@ window.SITE = {
     { name: "Haoyu Guo", url: "", aff: [1], note: "" },
     { name: "Chunhua Shen", url: "", aff: [4], note: "" },
     { name: "Tao Lu", url: "", aff: [1], note: "" },
-    { name: "Junting Dong", url: "", aff: [1], note: "" },
-    { name: "Mulin Yu", url: "", aff: [1], note: "" },
-    { name: "Juyong Zhang", url: "", aff: [2], note: "" },
+    { name: "Junting Dong", url: "", aff: [1], note: "†" },
+    { name: "Mulin Yu", url: "", aff: [1], note: "†" },
+    { name: "Juyong Zhang", url: "", aff: [2], note: "†" },
   ],
   affiliations: [
     "Shanghai Artificial Intelligence Laboratory",
@@ -23,7 +23,7 @@ window.SITE = {
     "Shanghai Jiao Tong University",
     "Zhejiang University",
   ],
-  notes: { "*": "Equal contribution" },
+  notes: { "*": "Equal contribution", "†": "Corresponding authors" },
   links: {                                     // an empty link shows the button as "coming soon"
     paper: "",
     code: "",
