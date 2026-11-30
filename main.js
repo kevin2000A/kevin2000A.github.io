@@ -45,8 +45,11 @@
   // With reduced motion the gallery keeps its poster images, and the larger clip gets controls instead of starting by itself.
   document.querySelectorAll("video.lazy").forEach((v) => {
     if (!calm) lazy.observe(v);
-    else if (!v.closest(".gallery")) { v.src = v.dataset.src; v.controls = true; }
+    else if (!v.closest(".gallery") && !("still" in v.dataset)) { v.src = v.dataset.src; v.controls = true; }
   });
+
+  // The loop of a pipeline figure is shown once it actually plays. Until then, and with reduced motion, the image stays.
+  document.querySelectorAll(".flow video").forEach((v) => v.addEventListener("playing", () => v.classList.add("playing")));
 
   // Mark the current section or subsection in the list, and list the subsections of the current section only.
   const links = [...document.querySelectorAll(".toc a")];

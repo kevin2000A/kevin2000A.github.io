@@ -51,8 +51,8 @@
       </div>
     </div>
     <figure class="board">
-      <div class="cur on" style="--d:.7s"><video id="teaser" src="assets/video/teaser.mp4" poster="assets/video/teaser.jpg" muted loop playsinline controls preload="metadata"
-        aria-label="A 40-second silent overview of the paper"></video></div>
+      <video id="teaser" src="assets/video/teaser.mp4" poster="assets/video/teaser.jpg" muted loop playsinline controls preload="metadata"
+        aria-label="A 40-second silent overview of the paper"></video>
     </figure>
   </div>
 </header>
@@ -103,7 +103,10 @@
       <h3>Egocentric-only pretraining</h3>
       <p>Every model is pretrained on egocentric data only, post-trained on clean robot demonstrations with one fixed recipe, and evaluated out of domain, on the perturbations of LIBERO-Plus and the randomized scenes of RoboTwin.</p>
       <figure class="fig">
-        <a class="zoom" href="assets/fig/protocol.png" target="_blank" rel="noopener" aria-label="Open the figure at full size"><img src="assets/fig/protocol.png" alt="Protocol. Pretraining on egocentric data only, post-training on LIBERO and on RoboTwin, and out-of-domain success rate on LIBERO-Plus and randomized RoboTwin" loading="lazy"></a>
+        <div class="flow">
+          <img src="assets/fig/protocol.png" alt="Protocol. Pretraining on egocentric data only, post-training on LIBERO and on RoboTwin, and out-of-domain success rate on LIBERO-Plus and randomized RoboTwin" loading="lazy" width="1820" height="812">
+          <video class="lazy" data-still data-src="assets/video/flow_protocol.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        </div>
         <figcaption>The data efficiency protocol.</figcaption>
       </figure>
       </article>
@@ -111,7 +114,10 @@
       <h3>World action model</h3>
       <p>The model is a plain world action model. A video expert initialized from Wan2.2 predicts future frames, an action expert predicts a chunk of 32 actions, and a frozen understanding expert encodes the instruction and the current observation. Actions attend only to the current frame, so no video is generated at inference.</p>
       <figure class="fig">
-        <a class="zoom" href="assets/fig/architecture.png" target="_blank" rel="noopener" aria-label="Open the figure at full size"><img src="assets/fig/architecture.png" alt="Architecture. Video expert, action expert and understanding expert with shared attention and the attention mask" loading="lazy"></a>
+        <div class="flow">
+          <img src="assets/fig/architecture.png" alt="Architecture. Video expert, action expert and understanding expert with shared attention and the attention mask" loading="lazy" width="1405" height="905">
+          <video class="lazy" data-still data-src="assets/video/flow_architecture.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        </div>
         <figcaption>The world action model with its three experts and the attention mask.</figcaption>
       </figure>
       </article>
@@ -119,7 +125,10 @@
       <h3>From hands to actions</h3>
       <p>Human and robot data share one 80-dimensional layout for the state and the action. The wrist gives the end-effector position, a frame on the palm gives its orientation, and the distance from the thumb tip to the index and middle fingertips gives the gripper opening.</p>
       <figure class="fig">
-        <a class="zoom" href="assets/fig/hands.png" target="_blank" rel="noopener" aria-label="Open the figure at full size"><img src="assets/fig/hands.png" alt="From raw egocentric video to hand masks, 3D hands, and wrist end effectors with a virtual gripper in the camera frame" loading="lazy"></a>
+        <div class="flow">
+          <img src="assets/fig/hands.png" alt="From raw egocentric video to hand masks, 3D hands, and wrist end effectors with a virtual gripper in the camera frame" loading="lazy" width="1820" height="948">
+          <video class="lazy" data-still data-src="assets/video/flow_hands.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        </div>
         <figcaption>Six sources come with 3D hand annotations. For the two video-only sources, we reconstruct hands and cameras with SAM3 and HaWoR.</figcaption>
       </figure>
       <figure class="fig media">
