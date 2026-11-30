@@ -88,8 +88,8 @@
     hero.addEventListener("pointermove", (e) => {
       const r = board.getBoundingClientRect();
       const x = clamp((e.clientX - r.left) / r.width, -0.6, 1.6) - 0.5, y = clamp((e.clientY - r.top) / r.height, -0.6, 1.6) - 0.5;
-      board.style.setProperty("--rx", `${(-y * 4).toFixed(2)}deg`);
-      board.style.setProperty("--ry", `${(x * 5).toFixed(2)}deg`);
+      board.style.setProperty("--rx", `${(-y * 2).toFixed(2)}deg`);
+      board.style.setProperty("--ry", `${(x * 2.5).toFixed(2)}deg`);
     });
     hero.addEventListener("pointerleave", () => { board.style.setProperty("--rx", "0deg"); board.style.setProperty("--ry", "0deg"); });
   }
