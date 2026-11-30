@@ -3,6 +3,7 @@
 (() => {
   const root = document.documentElement;
   if (!root.classList.contains("anim")) return;
+  window.MOTION = true;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const all = (sel) => [...document.querySelectorAll(sel)];
 
@@ -24,7 +25,7 @@
     });
     walk(el);
   };
-  all("main h2, .q h3").forEach(split);
+  all("main h2, main h3").forEach(split);
 
   // Count a number up to its final value.
   const count = (el) => {
@@ -55,8 +56,8 @@
   }, { rootMargin: "0px 0px -8% 0px" });
   const tag = (els, cls) => els.forEach((el) => { if (cls) el.classList.add(cls); io.observe(el); });
 
-  tag(all("main h2, .q h3"), "rise");
-  tag(all("main section > p, .q > p, .points li, .more, .tablewrap, .legend.kinds, .code, #cite .actions, main .fig"), "rv");
+  tag(all("main h2, main h3"), "rise");
+  tag(all("main section > p, .subsec > p, .points li, .more, .tablewrap, .legend.kinds, .code, #cite .actions, main .fig"), "rv");
   tag(all(".asks li"), "slide");
   tag(all(".qn"), "popin");
   tag(all(".answer"), "sweep");
@@ -102,10 +103,13 @@
     const place = () => {
       const a = list.querySelector("a.active");
       if (!a) return;
-      ind.style.setProperty("--y", `${a.offsetTop}px`);
+      ind.style.setProperty("--y", `${a.getBoundingClientRect().top - list.getBoundingClientRect().top}px`);
       ind.style.setProperty("--h", `${a.offsetHeight}px`);
     };
-    new MutationObserver(place).observe(list, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    // The list changes height while subsections open and close, so the marker follows for the length of that transition.
+    let until = 0;
+    const follow = () => { place(); if (performance.now() < until) requestAnimationFrame(follow); };
+    new MutationObserver(() => { until = performance.now() + 600; follow(); }).observe(list, { subtree: true, attributes: true, attributeFilter: ["class"] });
     place();
   }
 })();

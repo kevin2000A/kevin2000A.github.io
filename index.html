@@ -16,14 +16,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="style.css">
-<script>document.documentElement.classList.add(matchMedia("(prefers-reduced-motion: reduce)").matches ? "calm" : "anim");</script>
+<script>
+  // The motion layer hides a few elements until motion.js reveals them. If that script has not started after four seconds,
+  // the page falls back to its static form so that nothing stays hidden.
+  document.documentElement.classList.add(matchMedia("(prefers-reduced-motion: reduce)").matches ? "calm" : "anim");
+  setTimeout(function () { if (!window.MOTION) document.documentElement.classList.remove("anim"); }, 4000);
+</script>
 </head>
 <body>
 <nav><div class="container">
   <a class="brand" href="#top"><span class="brand-dot"></span>Lend Me Your Hands</a>
   <ul>
-    <li><a href="#setup">Setup</a></li><li><a href="#data">Data</a></li><li><a href="#study">Study</a></li>
-    <li><a href="#scaling">Scaling</a></li><li><a href="#comparison">Comparison</a></li><li><a href="#video">Video</a></li>
+    <li><a href="#summary">Overview</a></li><li><a href="#setup">Design</a></li><li><a href="#study">Study</a></li>
+    <li><a href="#scaling">Scaling</a></li><li><a href="#video">Video</a></li>
   </ul>
   <a class="btn dark small" data-link="paper" href="#">Paper</a>
 </div><i class="progress" aria-hidden="true"></i></nav>
@@ -61,14 +66,10 @@
 <div class="container body">
   <aside class="toc" aria-label="On this page">
     <ol>
-      <li><a href="#summary">In short</a></li>
-      <li><a href="#motivation">Why egocentric data</a></li>
-      <li><a href="#setup">Egocentric-only pretraining</a></li>
-      <li><a href="#data">From hands to actions</a></li>
-      <li><a href="#study">Five controlled questions</a></li>
-      <li><a href="#scaling">Egocentric versus robot data</a></li>
-      <li><a href="#comparison">Published methods</a></li>
-      <li><a href="#robot">On a real robot</a></li>
+      <li><a href="#summary">Overview</a><div class="subs"><ol><li><a href="#motivation">Why egocentric data</a></li></ol></div></li>
+      <li><a href="#setup">Study design</a><div class="subs"><ol><li><a href="#protocol">Protocol</a></li><li><a href="#model">World action model</a></li><li><a href="#data">From hands to actions</a></li><li><a href="#corpus">Egocentric corpus</a></li></ol></div></li>
+      <li><a href="#study">Five controlled questions</a><div class="subs"><ol><li><a href="#q1">Q1 Reference frame</a></li><li><a href="#q2">Q2 Joint supervision</a></li><li><a href="#q3">Q3 Video alone</a></li><li><a href="#q4">Q4 Rendered robot arms</a></li><li><a href="#q5">Q5 Camera motion</a></li></ol></div></li>
+      <li><a href="#scaling">Scaling egocentric pretraining</a><div class="subs"><ol><li><a href="#versus">Egocentric versus robot</a></li><li><a href="#comparison">Published methods</a></li><li><a href="#robot">On a real robot</a></li></ol></div></li>
       <li><a href="#video">Full video</a></li>
       <li><a href="#limits">Limitations</a></li>
       <li><a href="#cite">Resources</a></li>
@@ -77,16 +78,14 @@
 
   <main>
     <section id="summary">
-      <h2>In short</h2>
+      <h2>Overview</h2>
       <ul class="points">
         <li><b>Egocentric-only pretraining.</b> A world action model pretrained on 17.5k hours of human video, with no robot data.</li>
         <li><b>A recipe from five controlled questions.</b> Each varies one design choice under a fixed model and post-training protocol.</li>
         <li><b>Close to robot pretraining.</b> 94% of the gain of robot pretraining on LIBERO-Plus and 83% on randomized RoboTwin, at the same number of training samples.</li>
       </ul>
-    </section>
-
-    <section id="motivation">
-      <h2>Why egocentric data</h2>
+      <article class="subsec" id="motivation">
+      <h3>Why egocentric data</h3>
       <p>Robot demonstrations are costly to collect, while open egocentric human video has grown from about a thousand hours to a 100k-hour subset of a million-hour collection. Earlier studies show that it helps robot learning, but they differ in how the data is used, and several add robot data to pretraining. Two questions remain open.</p>
       <figure class="wide">
         <img src="assets/fig/wall.jpg" alt="A curved wall of egocentric video clips from EgoDex, EgoVerse and Ego4D" loading="lazy">
@@ -95,24 +94,29 @@
         <li>How should egocentric data be used in pretraining?</li>
         <li>How much is it worth, compared with robot data?</li>
       </ol>
+      </article>
     </section>
 
     <section id="setup">
-      <h2>Egocentric-only pretraining</h2>
+      <h2>Study design</h2>
+      <article class="subsec" id="protocol">
+      <h3>Egocentric-only pretraining</h3>
       <p>Every model is pretrained on egocentric data only, post-trained on clean robot demonstrations with one fixed recipe, and evaluated out of domain, on the perturbations of LIBERO-Plus and the randomized scenes of RoboTwin.</p>
       <figure class="fig">
         <a class="zoom" href="assets/fig/protocol.png" target="_blank" rel="noopener" aria-label="Open the figure at full size"><img src="assets/fig/protocol.png" alt="Protocol. Pretraining on egocentric data only, post-training on LIBERO and on RoboTwin, and out-of-domain success rate on LIBERO-Plus and randomized RoboTwin" loading="lazy"></a>
         <figcaption>The data efficiency protocol.</figcaption>
       </figure>
+      </article>
+      <article class="subsec" id="model">
+      <h3>World action model</h3>
       <p>The model is a plain world action model. A video expert initialized from Wan2.2 predicts future frames, an action expert predicts a chunk of 32 actions, and a frozen understanding expert encodes the instruction and the current observation. Actions attend only to the current frame, so no video is generated at inference.</p>
       <figure class="fig">
         <a class="zoom" href="assets/fig/architecture.png" target="_blank" rel="noopener" aria-label="Open the figure at full size"><img src="assets/fig/architecture.png" alt="Architecture. Video expert, action expert and understanding expert with shared attention and the attention mask" loading="lazy"></a>
         <figcaption>The world action model with its three experts and the attention mask.</figcaption>
       </figure>
-    </section>
-
-    <section id="data">
-      <h2>From hands to actions</h2>
+      </article>
+      <article class="subsec" id="data">
+      <h3>From hands to actions</h3>
       <p>Human and robot data share one 80-dimensional layout for the state and the action. The wrist gives the end-effector position, a frame on the palm gives its orientation, and the distance from the thumb tip to the index and middle fingertips gives the gripper opening.</p>
       <figure class="fig">
         <a class="zoom" href="assets/fig/hands.png" target="_blank" rel="noopener" aria-label="Open the figure at full size"><img src="assets/fig/hands.png" alt="From raw egocentric video to hand masks, 3D hands, and wrist end effectors with a virtual gripper in the camera frame" loading="lazy"></a>
@@ -123,26 +127,30 @@
           aria-label="A reconstructed pair of hands turns into two parallel grippers, shown with the camera that recorded them"></video></div>
         <figcaption>A reconstructed Ego4D clip. Hands become parallel grippers, and actions are expressed in the camera frame.</figcaption>
       </figure>
+      </article>
+      <article class="subsec" id="corpus">
+      <h3>Egocentric corpus</h3>
       <p>After filtering, 17.5k of 33k raw hours from eight public sources remain.</p>
       <figure class="fig split-fig">
         <div id="c-ring" class="chart ringbox"></div>
         <div class="gallery" id="gallery"></div>
         <figcaption>Processed hours of each source, with example clips. Sources marked † contain only video.</figcaption>
       </figure>
+      </article>
     </section>
 
     <section id="study">
       <h2>Five controlled questions</h2>
       <p>Each question varies one design choice. Runs pretrain on EgoDex and EgoVerse for 10k steps unless stated otherwise, and the numbers are success rates on LIBERO-Plus in percent. Training from scratch reaches 70.83%.</p>
 
-      <article class="q">
+      <article class="subsec q" id="q1">
         <header><span class="qn">Q1</span><h3>Which reference frame of human actions benefits pretraining most?</h3></header>
         <p class="answer"><span>The camera frame of each time step.</span></p>
         <p>All three frames improve over training from scratch. The per-frame camera frame gains the most, because it keeps each action aligned with the hand in the matching future frame.</p>
         <figure class="fig"><p class="sub">LIBERO-Plus</p><div id="c-q1" class="chart"></div></figure>
       </article>
 
-      <article class="q">
+      <article class="subsec q" id="q2">
         <header><span class="qn">Q2</span><h3>Can human arm motions supervise joint actions without retargeting?</h3></header>
         <p class="answer"><span>Yes, without retargeting.</span></p>
         <p>We fit the bodies of EgoPro and EgoStandard to the SKEL model and supervise seven arm angles. This keeps performance under end-effector control on LIBERO-Plus and improves joint control on RoboTwin, whereas robot joint labels from inverse kinematics fall below the baseline.</p>
@@ -152,7 +160,7 @@
         </div>
       </article>
 
-      <article class="q">
+      <article class="subsec q" id="q3">
         <header><span class="qn">Q3</span><h3>Is egocentric video alone sufficient to obtain most of the benefit?</h3></header>
         <p class="answer"><span>No, actions are needed.</span></p>
         <p>Pretraining the video expert alone, without action supervision, stays below training from scratch at every length, while joint pretraining improves with longer training.</p>
@@ -163,7 +171,7 @@
         </figure>
       </article>
 
-      <article class="q">
+      <article class="subsec q" id="q4">
         <header><span class="qn">Q4</span><h3>Is rendering human hands as robot arms necessary?</h3></header>
         <p class="answer"><span>No overall gain.</span></p>
         <p>On exactly the same clips, ego-to-robot video stays slightly behind the raw video at every length, and it lowers success under camera changes by 11.1 points.</p>
@@ -181,7 +189,7 @@
         </div>
       </article>
 
-      <article class="q">
+      <article class="subsec q" id="q5">
         <header><span class="qn">Q5</span><h3>How does camera motion affect pretraining, and can camera conditioning compensate?</h3></header>
         <p class="answer"><span>It hurts, and PRoPE recovers most of it.</span></p>
         <p>On all eight sources, pretraining without camera conditioning falls 12.2 points below training from scratch under camera changes. Conditioning the video expert on camera motion through PRoPE restores 10.2 of them.</p>
@@ -193,7 +201,9 @@
     </section>
 
     <section id="scaling">
-      <h2>Egocentric versus robot pretraining</h2>
+      <h2>Scaling egocentric pretraining</h2>
+      <article class="subsec" id="versus">
+      <h3>Egocentric versus robot pretraining</h3>
       <p>The egocentric run applies the recipe to all 17.5k hours, and the robot run uses 8.3k hours of public robot data. Both use the same model, 90k steps and a batch of 1,024 samples, and the two corpora hold almost the same number of tokens.</p>
       <div class="tablewrap">
         <table>
@@ -217,10 +227,9 @@
         <p class="sub">Share of the gain of robot pretraining after 90k steps</p>
         <div id="c-share" class="chart"></div>
       </figure>
-    </section>
-
-    <section id="comparison">
-      <h2>Comparison with published methods</h2>
+      </article>
+      <article class="subsec" id="comparison">
+      <h3>Comparison with published methods</h3>
       <p>The results of other methods are those reported by InternW0-Δ. In randomized RoboTwin scenes our model matches π<sub>0.5</sub> and exceeds 4D-WAM, X-VLA and Spatial Forcing, all pretrained on robot data, and it is 46.0 points above Fast-WAM, which uses no embodied pretraining. On LIBERO-Plus it stays 3.4 points below π<sub>0.5</sub>.</p>
       <ul class="legend kinds"><li><i class="sq" style="background:var(--c-human)"></i>Human data</li><li><i class="sq" style="background:var(--c-robot)"></i>Robot data</li><li><i class="sq" style="background:var(--c-mixed)"></i>Robot and human data</li><li><i class="sq" style="background:var(--c-none)"></i>No embodied pretraining</li></ul>
       <div class="pair">
@@ -235,10 +244,9 @@
           <figure class="fig"><p class="sub">RoboDojo, overall score on 42 tasks</p><div id="c-robodojo" class="chart"></div></figure>
         </div>
       </details>
-    </section>
-
-    <section id="robot">
-      <h2>On a real robot</h2>
+      </article>
+      <article class="subsec" id="robot">
+      <h3>On a real robot</h3>
       <p>We also post-train the 90k-step egocentric model on an ACONe bimanual robot with a head camera and two wrist cameras. This check is qualitative, and we report no success rates.</p>
       <div class="pair">
         <figure class="fig media">
@@ -252,6 +260,7 @@
           <figcaption><b>Fill a cup.</b> Two views of one rollout. Post-trained on 137 demonstrations.</figcaption>
         </figure>
       </div>
+      </article>
     </section>
 
     <section id="video">

@@ -90,7 +90,14 @@ nav ul a:hover { color: var(--ink); }
 /* Body layout: a sticky list of sections beside the article */
 .body { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); padding-block: 72px; }
 .toc { position: sticky; top: 92px; align-self: start; font-size: 15px; }
-.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; border-left: 1px solid var(--line); position: relative; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc > ol { border-left: 1px solid var(--line); position: relative; }
+/* Subsections are listed only under the current section. */
+.toc .subs { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease); }
+.toc .subs > ol { overflow: hidden; min-height: 0; }
+.toc li.open > .subs { grid-template-rows: 1fr; }
+.toc .subs a { padding-left: 30px; font-size: 14px; }
+.toc li.open > a { color: var(--ink); font-weight: 600; }
 .toc a { display: block; padding: 5px 0 5px 16px; margin-left: -1px; border-left: 2px solid transparent; text-decoration: none; color: var(--muted); line-height: 1.35; }
 .toc a:hover { color: var(--ink); }
 .toc a.active { color: var(--ink); font-weight: 600; border-color: var(--accent-ink); }
@@ -213,11 +220,13 @@ td i.dot, td i.sq { margin-right: 9px; }
 .share > b { font-size: clamp(44px, 6vw, 72px); font-weight: 700; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
 
 /* The five questions. The answer in a green capsule is the page's one loud element, as in the video. */
-.q { padding-top: 40px; margin-top: 40px; border-top: 1px solid var(--line); }
+.subsec { padding-top: 40px; margin-top: 40px; border-top: 1px solid var(--line-soft); scroll-margin-top: 84px; }
+main h2 + .subsec { padding-top: 0; margin-top: 8px; border-top: 0; }
+main h3 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 600; letter-spacing: -.03em; line-height: 1.22; margin: 0 0 16px; max-width: 30em; }
 .q header { display: flex; gap: 14px; align-items: flex-start; max-width: 46rem; }
 .qn { flex: none; font-size: 17px; font-weight: 700; color: var(--accent-ink); background: var(--accent-tint); border-radius: 8px; padding: 2px 10px; margin-top: 3px; }
 .q > .fig { max-width: var(--prose); }
-.q h3 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 600; letter-spacing: -.03em; line-height: 1.22; margin: 0; }
+.q h3 { margin: 0; }
 .answer { margin: 16px 0 20px; }
 .answer span { display: inline-block; background: var(--accent); color: var(--ink); font-size: clamp(18px, 2vw, 22px); font-weight: 700; letter-spacing: -.02em; line-height: 1.3; padding: 7px 20px; border-radius: 999px; }
 
@@ -255,14 +264,7 @@ footer .container { display: flex; justify-content: space-between; }
 @keyframes drop { from { transform: translateY(-100%); } }
 @keyframes marker { from { background-size: 0% 36%; } }
 @keyframes board-in { from { opacity: 0; transform: perspective(1400px) translateY(56px) rotateX(9deg) scale(.94); } }
-@keyframes curtain {
-  0% { transform: scaleX(0); transform-origin: 0 50%; animation-timing-function: cubic-bezier(.7, 0, .3, 1); }
-  50% { transform: scaleX(1); transform-origin: 0 50%; }
-  50.1% { transform: scaleX(1); transform-origin: 100% 50%; animation-timing-function: cubic-bezier(.7, 0, .3, 1); }
-  100% { transform: scaleX(0); transform-origin: 100% 50%; }
-}
-@keyframes uncover { 0%, 50% { opacity: 0; } 50.1%, 100% { opacity: 1; } }
-@keyframes settle { 0%, 50% { transform: scale(1.08); } 100% { transform: none; } }
+@keyframes unveil { from { clip-path: inset(0 100% 0 0); } }
 
 /* Arrival: the navigation drops in, the title rises word by word, the marker sweeps, and the teaser tilts into place. */
 .anim nav { animation: drop .8s var(--ease) backwards; }
@@ -286,14 +288,13 @@ footer .container { display: flex; justify-content: space-between; }
 .anim .sweep span { clip-path: inset(0 100% 0 0 round 999px); transition: clip-path .9s var(--ease) .25s; }
 .anim .sweep.on span { clip-path: inset(0 0 0 0 round 999px); }
 
-/* A curtain in the accent color crosses an image or a video and uncovers it. */
-.anim .cur { position: relative; overflow: hidden; }
-.anim .player.cur { background: transparent; }
-.anim .cur > * { opacity: 0; }
-.anim .cur::after { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--accent); transform: scaleX(0); pointer-events: none; }
-.anim .cur.on::after { animation: curtain 1.15s linear var(--d, 0ms) both; }
-.anim .cur.on > * { animation: uncover 1.15s linear var(--d, 0ms) both; }
-.anim .zoom.cur.on > img, .anim .player.cur.on > video { animation: uncover 1.15s linear var(--d, 0ms) both, settle 1.9s var(--ease) var(--d, 0ms) both; }
+/* An image or a video appears from left to right while it settles from a slight zoom. */
+.anim .cur { clip-path: inset(0 100% 0 0); transition: clip-path 1.1s cubic-bezier(.65, 0, .2, 1) var(--d, 0ms); }
+.anim .cur.on { clip-path: inset(0 0 0 0); }
+.anim .zoom.cur > img, .anim .player.cur > video { transform: scale(1.08); transition: transform 1.7s var(--ease) var(--d, 0ms); }
+.anim .zoom.cur.on > img, .anim .player.cur.on > video { transform: none; }
+.anim .zoom.cur { overflow: hidden; border-radius: 4px; }
+.anim .board .cur { animation: unveil 1.2s cubic-bezier(.65, 0, .2, 1) .7s backwards; }
 .anim .wide img { will-change: transform; }
 
 /* Facts, clips and the list of sections */

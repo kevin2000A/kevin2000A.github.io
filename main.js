@@ -48,12 +48,23 @@
     else if (!v.closest(".gallery")) { v.src = v.dataset.src; v.controls = true; }
   });
 
-  // Highlight the current section in the list
+  // Mark the current section or subsection in the list, and list the subsections of the current section only.
   const links = [...document.querySelectorAll(".toc a")];
-  const spy = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
-  }), { rootMargin: "-30% 0px -65% 0px" });
-  document.querySelectorAll("main section").forEach((s) => spy.observe(s));
+  const targets = links.map((a) => document.getElementById(a.getAttribute("href").slice(1)));
+  const tops = [...document.querySelectorAll(".toc > ol > li")];
+  let current = -1, waiting = false;
+  const spy = () => {
+    waiting = false;
+    let k = 0;
+    targets.forEach((t, i) => { if (t.getBoundingClientRect().top <= innerHeight * 0.3) k = i; });
+    if (k === current) return;
+    current = k;
+    links.forEach((a, i) => a.classList.toggle("active", i === k));
+    tops.forEach((li) => li.classList.toggle("open", li.contains(links[k])));
+  };
+  addEventListener("scroll", () => { if (!waiting) { waiting = true; requestAnimationFrame(spy); } }, { passive: true });
+  addEventListener("resize", spy);
+  spy();
 
   document.getElementById("copy").addEventListener("click", async (ev) => {
     try { await navigator.clipboard.writeText(S.bibtex); ev.target.textContent = "Copied"; }
